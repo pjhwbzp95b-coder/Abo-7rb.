@@ -1,86 +1,273 @@
+/**
 
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Abo 7rb | Server Booster</title>
-<style>
-*{box-sizing:border-box}
-body{
-margin:0;background:#080808;color:white;
-font-family:Arial,sans-serif;
-display:flex;justify-content:center;
-padding:25px 14px;
+ * ============================================================
+
+ *  Abo 7rb — Discord Spam Tool
+
+ *  Author  : Abo 7rb
+
+ *  License : MIT (c) 2026 Abo 7rb
+
+ * ------------------------------------------------------------
+
+ *  mode: "spam" إرسال فقط | "join" دخول فقط
+
+ *        "leave" خروج فقط | "raid" دخول + ضرب + (خروج)
+
+ * ============================================================
+
+ */
+
+const { Client } = require('discord.js-selfbot-v13');
+
+/* ===================== الإعدادات ===================== */
+
+const CONFIG = {
+
+  tokens: ['التوكن_هنا'],          // تقدر تحط أكثر من توكن
+
+  mode: 'raid',
+
+  invite: 'https://discord.gg/xxxxxxx',
+
+  guildId: '',
+
+  channelId: '',
+
+  messages: [
+
+    'السلام عليكم',
+
+    'Abo 7rb هنا',
+
+    'ضرب بوست 🔥',
+
+    'https://discord.gg/xxxxxxx'
+
+  ],
+
+  interval: 900,      // الفاصل بين الرسائل (ms)
+
+  jitter: 250,        // تأخير عشوائي إضافي
+
+  spamCount: 0,       // 0 = بلا حد
+
+  tts: false,
+
+  joinDelay: 3000,
+
+  autoLeave: false
+
+};
+
+/* ==================================================== */
+
+/* ---------------------- logger ---------------------- */
+
+const C = { r: '\x1b[31m', g: '\x1b[32m', y: '\x1b[33m', b: '\x1b[36m', d: '\x1b[90m', x: '\x1b[0m' };
+
+const T = `${C.b}[Abo 7rb]${C.x}`;
+
+const ts = () => new Date().toLocaleTimeString('en-GB');
+
+const log = {
+
+  info: (...a) => console.log(`${C.d}${ts()}${C.x} ${T} ${a.join(' ')}`),
+
+  ok:   (...a) => console.log(`${C.d}${ts()}${C.x} ${T} ${C.g}${a.join(' ')}${C.x}`),
+
+  warn: (...a) => console.log(`${C.d}${ts()}${C.x} ${T} ${C.y}${a.join(' ')}${C.x}`),
+
+  err:  (...a) => console.log(`${C.d}${ts()}${C.x} ${T} ${C.r}${a.join(' ')}${C.x}`)
+
+};
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/* ---------------------- join / leave ---------------------- */
+
+async function joinGuild(client, invite, tag) {
+
+  if (!invite) throw new Error('ما فيه إنڤايت في CONFIG');
+
+  const code = invite.replace(/.*\//, '').replace(/[?&].*$/, '').trim();
+
+  const g = await client.acceptInvite(code);
+
+  log.ok(`${tag} دخلت: ${g.name} (${g.id})`);
+
+  return g;
+
 }
-.app{width:100%;max-width:430px}
-h1{text-align:center;margin-top:35px}
-h1 span{color:#c49b45}
-.sub{text-align:center;color:#888}
-.panel{
-background:#121212;border:1px solid #292929;
-border-radius:17px;padding:20px;margin-top:22px
-}
-label{display:block;margin-bottom:10px;color:#bbb}
-input{
-width:100%;padding:14px;background:#080808;
-border:1px solid #333;border-radius:10px;
-color:white;margin-bottom:15px
-}
-button{
-width:100%;padding:14px;border:0;
-border-radius:10px;background:#bd923d;
-color:black;font-weight:bold;font-size:15px;
-cursor:pointer
-}
-.result{
-text-align:center;color:#d3aa57;
-font-size:20px;margin-top:20px
-}
-small{color:#777;display:block;text-align:center;margin-top:20px}
-</style>
-</head>
-<body>
-<div class="app">
-<h1>ABO 7RB <span>BOOSTER</span></h1>
-<p class="sub">Discord Server Booster Dashboard</p>
 
-<div class="panel">
-<label>رابط سيرفر Discord</label>
-<input id="server" placeholder="ضع رابط السيرفر هنا">
+async function leaveGuild(client, guildId, tag) {
 
-<label>عدد البوستات المراد متابعتها</label>
-<input id="count" type="number" min="1" placeholder="مثلاً 2">
+  const g = client.guilds.cache.get(guildId);
 
-<button onclick="start()">بدء المتابعة</button>
+  if (!g) return log.warn(`${tag} ما لقيت السيرفر ${guildId}`);
 
-<div class="result" id="result">READY 👑</div>
-</div>
+  await g.leave();
 
-<div class="panel">
-<h3>معلومات الأداة</h3>
-<p>الحالة: <span style="color:#4cce83">جاهز</span></p>
-<p>النظام: متابعة Boosts</p>
-<p>العلامة التجارية: Abo 7rb</p>
-</div>
+  log.ok(`${tag} طلعت من: ${g.name}`);
 
-<small>Abo 7rb © 2026</small>
-</div>
-
-<script>
-function start(){
-const server=document.getElementById("server").value.trim();
-const count=Number(document.getElementById("count").value);
-const result=document.getElementById("result");
-
-if(!server || !count || count<1){
-result.textContent="يرجى إدخال البيانات";
-return;
 }
 
-result.textContent="تم تسجيل طلب المتابعة 👑";
-}
-</script>
-</body>
-</html>
+/* ---------------------- spam engine ---------------------- */
 
+async function pickChannel(client, cfg) {
+
+  if (cfg.channelId) {
+
+    return client.channels.cache.get(cfg.channelId)
+
+      || (await client.channels.fetch(cfg.channelId).catch(() => null));
+
+  }
+
+  const guilds = cfg.guildId
+
+    ? [client.guilds.cache.get(cfg.guildId)].filter(Boolean)
+
+    : [...client.guilds.cache.values()];
+
+  for (const g of guilds) {
+
+    const ch = g.channels.cache.find(
+
+      (c) => c.type === 'GUILD_TEXT' && c.permissionsFor(g.members.me)?.has('SEND_MESSAGES')
+
+    );
+
+    if (ch) return ch;
+
+  }
+
+  return null;
+
+}
+
+async function spam(client, cfg, tag) {
+
+  const channel = await pickChannel(client, cfg);
+
+  if (!channel) return log.err(`${tag} ما لقيت قناة أقدر أرسل فيها`);
+
+  const pool = cfg.messages.length ? cfg.messages : ['Abo 7rb'];
+
+  log.info(`${tag} بدء الضرب في #${channel.name ?? channel.id} كل ${cfg.interval}ms`);
+
+  let sent = 0;
+
+  while (!client.destroyed) {
+
+    const text = pool[sent % pool.length];
+
+    try {
+
+      await channel.send({ content: text, tts: !!cfg.tts });
+
+      sent++;
+
+      log.ok(`${tag} #${sent} → ${text.slice(0, 40)}`);
+
+    } catch (e) {
+
+      log.warn(`${tag} فشل إرسال (${e.message}) — إعادة محاولة`);
+
+      await sleep(2500);
+
+      continue;
+
+    }
+
+    if (cfg.spamCount > 0 && sent >= cfg.spamCount) {
+
+      log.ok(`${tag} خلص العدد المطلوب (${sent})`);
+
+      break;
+
+    }
+
+    await sleep(cfg.interval + Math.floor(Math.random() * (cfg.jitter || 0)));
+
+  }
+
+  log.info(`${tag} إجمالي المرسل: ${sent}`);
+
+}
+
+/* ---------------------- boot ---------------------- */
+
+const tokens = (process.env.TOKEN ? [process.env.TOKEN] : CONFIG.tokens).filter(Boolean);
+
+if (!tokens.length) {
+
+  log.err('MTU3Nzg5Mzg1NDYzMDExNzQ4OA.Gs42WR.G0vFoA0s8YRSwdpHYF9JqnxHa9hdm9jyJBn6NI CONFIG.tokens أو متغير البيئة TOKEN');
+
+  process.exit(1);
+
+}
+
+async function boot(token, i) {
+
+  const tag = `[#${i + 1}]`;
+
+  const client = new Client({ checkUpdate: false });
+
+  let started = false;
+
+  client.on('ready', async () => {
+
+    if (started) return;
+
+    started = true;
+
+    log.ok(`${tag} متصل: ${client.user.tag}`);
+
+    try {
+
+      if (CONFIG.mode === 'join' || CONFIG.mode === 'raid') {
+
+        await joinGuild(client, CONFIG.invite, tag);
+
+        await sleep(CONFIG.joinDelay);
+
+      }
+
+      if (CONFIG.mode === 'leave') return await leaveGuild(client, CONFIG.guildId, tag);
+
+      if (CONFIG.mode === 'spam' || CONFIG.mode === 'raid') {
+
+        await spam(client, CONFIG, tag);
+
+        if (CONFIG.autoLeave) await leaveGuild(client, CONFIG.guildId, tag);
+
+      }
+
+    } catch (e) {
+
+      log.err(`${tag} ${e.message}`);
+
+    }
+
+  });
+
+  client.on('error', (e) => log.err(`${tag} ${e.message}`));
+
+  client.on('warn', (m) => log.warn(`${tag} ${m}`));
+
+  client.login(token).catch((e) => log.err(`${tag} فشل الدخول: ${e.message}`));
+
+}
+
+process.on('SIGINT', () => {
+
+  log.warn('تم الإيقاف بواسطة Abo 7rb');
+
+  process.exit(0);
+
+});
+
+tokens.forEach(boot);
+
+console.log(`${C.b}Abo 7rb — Discord Tool${C.x}`);
