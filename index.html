@@ -1,1 +1,86 @@
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abo 7rb | Server Booster</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;background:#080808;color:white;
+font-family:Arial,sans-serif;
+display:flex;justify-content:center;
+padding:25px 14px;
+}
+.app{width:100%;max-width:430px}
+h1{text-align:center;margin-top:35px}
+h1 span{color:#c49b45}
+.sub{text-align:center;color:#888}
+.panel{
+background:#121212;border:1px solid #292929;
+border-radius:17px;padding:20px;margin-top:22px
+}
+label{display:block;margin-bottom:10px;color:#bbb}
+input{
+width:100%;padding:14px;background:#080808;
+border:1px solid #333;border-radius:10px;
+color:white;margin-bottom:15px
+}
+button{
+width:100%;padding:14px;border:0;
+border-radius:10px;background:#bd923d;
+color:black;font-weight:bold;font-size:15px;
+cursor:pointer
+}
+.result{
+text-align:center;color:#d3aa57;
+font-size:20px;margin-top:20px
+}
+small{color:#777;display:block;text-align:center;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>ABO 7RB <span>BOOSTER</span></h1>
+<p class="sub">Discord Server Booster Dashboard</p>
+
+<div class="panel">
+<label>رابط سيرفر Discord</label>
+<input id="server" placeholder="ضع رابط السيرفر هنا">
+
+<label>عدد البوستات المراد متابعتها</label>
+<input id="count" type="number" min="1" placeholder="مثلاً 2">
+
+<button onclick="start()">بدء المتابعة</button>
+
+<div class="result" id="result">READY 👑</div>
+</div>
+
+<div class="panel">
+<h3>معلومات الأداة</h3>
+<p>الحالة: <span style="color:#4cce83">جاهز</span></p>
+<p>النظام: متابعة Boosts</p>
+<p>العلامة التجارية: Abo 7rb</p>
+</div>
+
+<small>Abo 7rb © 2026</small>
+</div>
+
+<script>
+function start(){
+const server=document.getElementById("server").value.trim();
+const count=Number(document.getElementById("count").value);
+const result=document.getElementById("result");
+
+if(!server || !count || count<1){
+result.textContent="يرجى إدخال البيانات";
+return;
+}
+
+result.textContent="تم تسجيل طلب المتابعة 👑";
+}
+</script>
+</body>
+</html>
+
